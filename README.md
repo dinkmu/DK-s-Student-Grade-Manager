@@ -9,13 +9,15 @@ statistics, and exporting grade reports as CSV.
 ## Features
 
 - Modern, responsive academic dashboard
-- Student name validation
-- Integer marks from 0 through 100
+- Student name validation for letters, whitespace, dots, hyphens,
+  apostrophes, and combining marks
+- Required integer marks from 0 through 100
 - Automatic letter-grade calculation
 - Student count and class average
 - Highest and lowest mark metrics
-- Searchable student results table
-- CSV report download
+- Built-in row checkboxes for selecting one or more students
+- Delete selected records without clearing unrelated entries
+- CSV report download with Excel-compatible UTF-8 encoding
 - Clear-all action
 - Browser-session state
 - Modular domain and Streamlit UI packages
@@ -84,15 +86,21 @@ Open `http://localhost:8501` after Streamlit starts.
 
 ## Using the Application
 
-1. Enter a student name containing letters and whitespace.
-2. Enter a whole-number mark from 0 through 100.
+1. Enter a student name containing supported letters and punctuation.
+2. Enter a required whole-number mark from 0 through 100.
 3. Select **Add student**.
 4. Review the student table and class statistics.
-5. Download the records with **Download CSV**.
-6. Remove all session records with **Clear all records**.
+5. Tick one or more row checkboxes and select **Delete selected** to remove
+   specific records.
+6. Download the records with **Download CSV**.
+7. Remove all session records with **Clear all records**.
 
 Names are trimmed and normalized. Repeated names are allowed because each valid
 submission creates a separate student record.
+
+Names may contain dots, hyphens, apostrophes, and Unicode combining marks.
+A dot cannot be the first or last character. Examples include `S. Kumar`,
+`Anne-Marie`, `O'Connor`, and `தமிழ்`.
 
 ## Grading Scale
 
@@ -104,8 +112,11 @@ submission creates a separate student record.
 | D | 60–69 |
 | E | 0–59 |
 
-Decimal values, boolean values, text values, out-of-range values, and blank
-names are rejected.
+Decimal values, boolean values, text values, out-of-range values, blank names,
+and blank marks are rejected.
+
+CSV exports begin with a UTF-8 byte-order mark so Excel detects and displays
+Unicode names correctly.
 
 ## Development Commands
 
@@ -161,6 +172,7 @@ report outside the application.
 - `grade_manager/app.py` contains Streamlit rendering and session-state behavior.
 - `Streamlit/grade-app.py` is the thin executable entry point.
 - `tests/test_grading.py` verifies grade boundaries and invalid inputs.
+- `tests/test_app.py` verifies selected-record deletion and Unicode CSV export.
 - `assets/grade-manager-illustration.svg` supplies the project-specific header
   illustration.
 

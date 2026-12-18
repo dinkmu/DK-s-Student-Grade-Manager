@@ -1,2 +1,2 @@
-# Direct runtime dependency
+# Pinned runtime dependency for built-in dataframe row selection
 streamlit==1.68.0

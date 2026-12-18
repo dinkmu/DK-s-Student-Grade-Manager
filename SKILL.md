@@ -15,10 +15,11 @@ package.
 - UI: Streamlit
 - Domain package: `grade_manager/`
 - Entry point: `Streamlit/grade-app.py`
-- Tests: `tests/test_grading.py`
+- Tests: `tests/test_grading.py` and `tests/test_app.py`
 - Main validation: integer marks from 0 through 100
 - Records: in-memory Streamlit browser-session state
-- Export: CSV
+- Selection: built-in Streamlit multi-row checkboxes
+- Export: UTF-8 CSV with a byte-order mark for Excel compatibility
 - Illustration: `assets/grade-manager-illustration.svg`
 
 ## Workflows
@@ -37,8 +38,9 @@ package.
 2. Keep `Streamlit/grade-app.py` thin.
 3. Use supported Streamlit APIs; do not use deprecated parameters.
 4. Preserve the project illustration and responsive layout.
-5. Run the app with `.venv/Scripts/python.exe -m streamlit run Streamlit/grade-app.py`.
-6. Check `/_stcore/health`.
+5. Use built-in dataframe row selection for record deletion.
+6. Run the app with `.venv/Scripts/python.exe -m streamlit run Streamlit/grade-app.py`.
+7. Check `/_stcore/health`.
 
 ### Change validation
 
@@ -47,6 +49,7 @@ package.
 3. Keep UI error handling in `_render_add_student_form`.
 4. Add positive and negative unit tests.
 5. Never cast invalid decimal or text marks to integers silently.
+6. Allow dots only between name characters; reject leading or trailing dots.
 
 ### Change documentation
 
@@ -81,7 +84,11 @@ Verify:
 - Grades A through E at exact boundaries
 - Invalid names and marks produce clear errors
 - CSV export contains Name, Mark, and Grade columns
+- A blank mark produces a validation error instead of saving grade E
+- Built-in row checkboxes select individual or multiple records
+- Delete selected removes only selected records
 - Clearing records empties the session table
+- CSV export preserves Unicode names in Excel
 - Streamlit health endpoint responds with `ok`
 
 ## Completion Checklist

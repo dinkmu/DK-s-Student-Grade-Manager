@@ -3,6 +3,7 @@
 from collections.abc import Iterable
 from dataclasses import dataclass
 from statistics import fmean
+from unicodedata import category
 
 
 class GradingError(ValueError):
@@ -37,8 +38,20 @@ def normalize_name(name: str) -> str:
     normalized = name.strip()
     if not normalized:
         raise GradingError("Name cannot be empty.")
-    if not all(character.isalpha() or character.isspace() for character in normalized):
-        raise GradingError("Name can only contain letters and spaces.")
+    if normalized.startswith(".") or normalized.endswith("."):
+        raise GradingError("Name cannot start or end with a dot.")
+    allowed_punctuation = ".-'’"
+    if not all(
+        character.isalpha()
+        or character.isspace()
+        or character in allowed_punctuation
+        or category(character).startswith("M")
+        for character in normalized
+    ):
+        raise GradingError(
+            "Name can only contain letters, spaces, dots, hyphens, "
+            "apostrophes, and combining marks."
+        )
     return " ".join(normalized.split())
 
 

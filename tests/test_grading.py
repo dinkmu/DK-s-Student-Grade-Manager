@@ -39,7 +39,31 @@ def test_normalize_name() -> None:
     assert normalize_name("  Ada   Lovelace  ") == "Ada Lovelace"
 
 
-@pytest.mark.parametrize("name", ["", "   ", "Ada123", "O'Connor"])
+@pytest.mark.parametrize(
+    "name",
+    [
+        "S. Kumar",
+        "A.B",
+        "Anne-Marie",
+        "O'Connor",
+        "தமிழ்",
+    ],
+)
+def test_normalize_name_accepts_supported_names(name: str) -> None:
+    assert normalize_name(name) == name
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "",
+        "   ",
+        ".Kumar",
+        "Kumar.",
+        "Ada123",
+        "Ada@Lovelace",
+    ],
+)
 def test_normalize_name_rejects_invalid_names(name: str) -> None:
     with pytest.raises(GradingError):
         normalize_name(name)
@@ -49,7 +73,7 @@ def test_normalize_mark() -> None:
     assert normalize_mark(90) == 90
 
 
-@pytest.mark.parametrize("mark", [-1, 101, 83.5, True, "90"])
+@pytest.mark.parametrize("mark", [-1, 101, 83.5, True, "90", None])
 def test_normalize_mark_rejects_invalid_values(mark: object) -> None:
     with pytest.raises(GradingError):
         normalize_mark(mark)  # type: ignore[arg-type]

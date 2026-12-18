@@ -169,6 +169,7 @@ def _render_add_student_form() -> None:
                 max_value=100,
                 step=1,
                 format="%d",
+                value=None,
             )
         submitted = st.form_submit_button(
             "Add student",
@@ -202,7 +203,30 @@ def _build_csv(students: list[Student]) -> str:
                 "Grade": student.grade,
             }
         )
-    return output.getvalue()
+    return "\ufeff" + output.getvalue()
+
+
+def _remove_selected_students(
+    students: list[Student], selected_rows: list[int]
+) -> list[Student]:
+    selected = set(selected_rows)
+    return [
+        student
+        for index, student in enumerate(students)
+        if index not in selected
+    ]
+
+
+def _delete_selected() -> None:
+    selection = st.session_state.student_results.get("selection", {})
+    selected_rows = selection.get("rows", [])
+    if selected_rows:
+        st.session_state.students = _remove_selected_students(
+            st.session_state.students, selected_rows
+        )
+    st.session_state.student_results = {
+        "selection": {"rows": []},
+    }
 
 
 def _render_results(students: list[Student]) -> None:
@@ -219,7 +243,22 @@ def _render_results(students: list[Student]) -> None:
         }
         for student in students
     ]
-    st.dataframe(table_data, width="stretch", hide_index=True)
+    selection = st.dataframe(
+        table_data,
+        width="stretch",
+        hide_index=True,
+        selection_mode="multi-row",
+        on_select="rerun",
+        key="student_results",
+    )
+    selected_rows = selection["selection"]["rows"]
+
+    st.button(
+        "Delete selected",
+        disabled=not selected_rows,
+        on_click=_delete_selected,
+        width="stretch",
+    )
 
     statistics = calculate_class_statistics(students)
     st.markdown("### Class statistics")
